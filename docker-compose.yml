@@ -1,0 +1,29 @@
+services:
+  pocketbase:
+    image: adrianmusante/pocketbase:latest
+    restart: always
+    # We use expose instead of ports because Dokploy's proxy
+    # communicates with the container internally.
+    expose:
+      - 8090
+    volumes:
+      - pocketbase-data:/pocketbase
+    environment:
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - POCKETBASE_ADMIN_UPSERT=true
+      - POCKETBASE_PORT_NUMBER=8090
+    networks:
+      - dokploy-network
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8090/_/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  dokploy-network:
+    external: true
+
+volumes:
+  pocketbase-data: {}
